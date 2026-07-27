@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "WERUH",
+    "slug": "weruh",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "weruh",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": ["expo-router", "expo-font"],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF"
+      }
+    }
+  }
+}
