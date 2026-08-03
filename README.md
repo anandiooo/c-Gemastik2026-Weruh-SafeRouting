@@ -25,6 +25,27 @@ See the consolidated [backend guide](docs/BACKEND_GUIDE.md), the [API contracts]
 
 The repository is split into `frontend/` (Expo) and `backend/` (FastAPI). Shared specifications, deployment files, and Docker Compose remain at the repository root.
 
+## One-command iPhone development
+
+Install [Expo Go](https://apps.apple.com/app/expo-go/id982107779) on the iPhone and connect the iPhone and development computer to the same Wi-Fi network. After the one-time dependency setup below, run one command from the repository root:
+
+```bash
+npm run dev
+```
+
+The launcher detects the computer's LAN address, migrates and seeds the local SQLite database, starts FastAPI on port `8000`, starts Expo in LAN mode, and injects the iPhone-reachable API URL. Scan the displayed QR code using Expo Go. Press `Ctrl+C` to stop both services.
+
+One-time dependency setup:
+
+```bash
+cd frontend
+npm install
+npm run backend:install
+cd ..
+```
+
+If Windows asks for network access, allow Node.js and Python on private networks. You can test backend reachability from iPhone Safari using the `/health` URL printed by the launcher. If the detected network adapter is incorrect, set `WERUH_LAN_IP` to the computer's Wi-Fi IPv4 address before running the command.
+
 ## Quick start: frontend mock mode
 
 Requirements: current Node.js LTS, npm, and an Android/iOS device, emulator, or browser.
