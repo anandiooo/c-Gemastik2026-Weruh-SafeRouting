@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "WERUH",
+    "slug": "weruh",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "weruh",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      ["expo-location", { "locationWhenInUsePermission": "WERUH menggunakan lokasi foreground untuk laporan sekitar dan estimasi rute." }],
+      ["expo-image-picker", { "photosPermission": "WERUH memerlukan akses galeri untuk memilih bukti laporan lokal.", "cameraPermission": "WERUH memerlukan kamera untuk menambahkan bukti laporan." }],
+      "expo-notifications"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "WERUH menggunakan lokasi foreground untuk laporan sekitar dan estimasi rute."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF"
+      }
+    }
+  }
+}

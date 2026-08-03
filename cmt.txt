@@ -1,0 +1,92 @@
+feat: complete full-stack WERUH prototype and adopt monorepo layout
+
+Restructure WERUH into a frontend/backend monorepo and extend the original
+Expo prototype with backend-ready frontend architecture, a functional FastAPI
+service, deterministic local infrastructure, tests, and consolidated project
+documentation.
+
+Frontend:
+- Move the Expo SDK 54 application from the repository root into frontend/.
+- Update package metadata and scripts for the new monorepo paths.
+- Add TanStack Query, React Hook Form, Zod, Expo Location, image picking,
+  notifications, React Native Maps, Leaflet, and web map support.
+- Introduce typed repository and provider contracts for authentication,
+  incidents, routes, reports, alerts, profiles, media, location, and routing.
+- Support configurable mock and API data sources through centralized
+  environment configuration.
+- Replace direct screen-level mock dependencies with asynchronous repositories
+  and deterministic seed data.
+- Add native and web MapSurface adapters using React Native Maps and Leaflet.
+- Implement explicit real, manual, and demo location modes without silently
+  substituting denied device location.
+- Add deterministic and OSRM-compatible routing providers, local Semarang place
+  search, route geometry, route risk scoring, and preference-based ranking.
+- Connect report submission, My Reports tracking, incident detail, destination
+  search, route comparison, active navigation, contextual risk alerts,
+  rerouting, and trip summary state.
+- Expand persisted Zustand state for sessions, reports, selected routes,
+  active trips, filters, destinations, settings, and demo mode.
+- Add typed application errors and Indonesian recovery messaging.
+- Add unit tests for schemas, repositories, state persistence, geospatial
+  calculations, and deterministic risk scoring.
+- Add a design audit script for tokens, interaction wiring, typography,
+  touch-target usage, and color contrast.
+
+Backend:
+- Add a FastAPI service with structured configuration, typed errors, health
+  checks, readiness checks, and versioned API routing.
+- Implement JWT access and refresh sessions with password hashing and
+  role-aware dependencies.
+- Add endpoints for authentication, incidents, route recommendations, reports,
+  private evidence, alerts, profiles, preferences, saved destinations, active
+  trips, and moderation transitions.
+- Add SQLAlchemy models for users, sessions, incidents, reports, evidence,
+  risk cells, alerts, destinations, route requests, active trips, source
+  events, status history, and audit records.
+- Support credential-free SQLite development and PostgreSQL/PostGIS deployment.
+- Add Alembic configuration and an initial migration with PostGIS geometry
+  columns and spatial indexes.
+- Add deterministic database seeding for demo users, incidents, alerts, risk
+  cells, and simulated news/CCTV source boundaries.
+- Add deterministic and OSRM-compatible server-side routing with explainable
+  risk and generalized-cost calculations.
+- Add private evidence storage with authenticated short-lived access.
+- Add API, risk, and end-to-end backend tests.
+
+Infrastructure:
+- Add backend packaging, Dockerfile, and environment templates.
+- Add Docker Compose services for FastAPI and PostgreSQL/PostGIS with health
+  checks, migrations, deterministic seeding, and persistent evidence storage.
+- Provide convenience scripts for backend installation, development, testing,
+  migrations, seeding, database reset, and Docker Compose operations.
+
+Documentation:
+- Add FULLSPEC.md as the product and phase authority.
+- Add repository implementation rules in AGENTS.md.
+- Document the frontend/backend API contracts.
+- Consolidate backend architecture, database, security, and deployment guidance
+  into docs/BACKEND_GUIDE.md.
+- Consolidate frontend plans, reports, QA checklists, and implementation
+  references into docs/FRONTEND_IMPLEMENTATION.md.
+- Consolidate design execution material while preserving the full design system
+  and visual reference assets.
+- Add a documentation index and update README setup, architecture, commands,
+  demo flow, validation status, and known limitations for the monorepo layout.
+
+Repository hygiene:
+- Replace broad ignore rules with scoped Expo, Node.js, Python, database,
+  coverage, credential, signing, log, cache, IDE, and operating-system rules.
+- Keep source files, lockfiles, AGENTS.md, environment templates, and shared
+  VS Code configuration trackable.
+- Ensure local environment files, databases, evidence, generated native
+  projects, package caches, and private credentials remain excluded.
+
+Validation:
+- Pass frontend TypeScript validation with npm run typecheck.
+- Pass all 10 backend tests with npm run backend:test.
+- Validate consolidated Markdown links and documentation structure.
+- Validate expected ignored and trackable repository paths.
+
+BREAKING CHANGE: the Expo project has moved from the repository root to
+frontend/. Run frontend npm commands from that directory; backend and database
+scripts now resolve the sibling backend/ directory.

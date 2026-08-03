@@ -1,115 +1,151 @@
-# WERUH Frontend Prototype
+# WERUH
 
-Mobile-first Expo React Native prototype for a community risk map, incident reporting, risk-aware route comparison, travel alerts, and report tracking.
+WERUH (Warning and Emergency Routing for Urban Hazards) is a competition-ready urban-safety mobility prototype for GEMASTIK XIX 2026. It combines an Expo mobile client with a FastAPI service, PostgreSQL/PostGIS support, private evidence storage, deterministic risk scoring, route comparison, contextual alerts, and report tracking.
 
-## What is included
+WERUH provides relative, confidence-aware risk guidance. It does not guarantee safety, replace emergency services, identify offenders, or claim access to official, news, or CCTV systems.
 
-- Expo SDK 54 + React Native + TypeScript
-- Expo Router file-based navigation
-- Four-tab mobile shell: Home, Report, Alerts, Profile
-- Reusable design tokens and components
-- Seeded mock incidents, routes, alerts, and report status
-- Frontend-only simulated map so the prototype runs without API keys
-- Stateful report draft, selected route, and read/unread alerts with Zustand
+## Implementation status
 
-## Run locally
+| Label | Capability |
+| --- | --- |
+| Implemented | 32-screen Expo flow, native/web maps, device/manual location, auth, API repositories, reports, private evidence, moderation transitions, alerts, profile/settings, migrations, tests, Docker Compose |
+| Simulated with deterministic logic | Offline road-like route provider, active-navigation progression, risk scoring over seeded events, rerouting, trip summary, sample news/CCTV ingestion boundary |
+| Mocked through repository | Credential-free frontend data mode, local report/evidence metadata, deterministic failures |
+| Configurable external integration | OSRM-compatible routing, PostgreSQL/PostGIS, remote API base URL |
+| Planned institutional integration | Official incident feeds, operational moderation, production push, real news ingestion, authorized CCTV processing, calibrated risk model |
+
+## Architecture
+
+- Frontend: Expo SDK 54, React Native, TypeScript, Expo Router, Zustand persistence, TanStack Query, React Hook Form, Zod, `react-native-maps`, and Leaflet/OpenStreetMap.
+- Backend: FastAPI, SQLAlchemy 2, Pydantic, JWT access/refresh sessions, Alembic, PostgreSQL/PostGIS or SQLite local mode, and private filesystem evidence storage.
+- Providers: centralized `mock | api` data source, `deterministic | osrm` routing, explicit real/manual/demo location modes, and a vendor-independent map surface.
+- Risk: configurable freshness, spatial, severity, confidence, source, and validation weighting; `0.70 × mean + 0.30 × maximum` route exposure; preference-specific generalized cost.
+
+See the consolidated [backend guide](docs/BACKEND_GUIDE.md), the [API contracts](API_CONTRACTS.md), and the [documentation index](docs/README.md).
+
+The repository is split into `frontend/` (Expo) and `backend/` (FastAPI). Shared specifications, deployment files, and Docker Compose remain at the repository root.
+
+## Quick start: frontend mock mode
+
+Requirements: current Node.js LTS, npm, and an Android/iOS device, emulator, or browser.
 
 ```bash
+cd frontend
 npm install
-npx expo install --fix
-npm run start
+copy .env.example .env
+npm run dev
 ```
 
-Then open the QR code with Expo Go, or press:
+On macOS/Linux use `cp .env.example .env`. Mock mode is the most reliable credential-free competition rehearsal.
 
-```text
-a  Android emulator
-i  iOS simulator
-w  Web preview
+## Full local stack with SQLite
+
+Install Python 3.11+ first.
+
+```bash
+cd frontend
+npm install
+npm run backend:install
+copy ..\backend\.env.example ..\backend\.env
+npm run db:migrate
+npm run db:seed
+npm run backend:dev
 ```
 
-The project targets Expo SDK 54 because it remains the practical Expo Go baseline during the SDK 57 transition. Expo package compatibility changes over time, so `npx expo install --fix` is intentionally included after installation.
+In a second terminal, set the frontend `.env`:
 
-## Prototype entry
-
-The app starts at:
-
-```text
-Splash → Onboarding → Login → Permissions → Home
+```env
+EXPO_PUBLIC_DATA_SOURCE=api
+EXPO_PUBLIC_API_BASE_URL=http://localhost:8000
+EXPO_PUBLIC_ROUTING_PROVIDER=mock
+EXPO_PUBLIC_DEMO_MODE=true
 ```
 
-Use any input values. Authentication is simulated.
+Then run `npm run dev` from `frontend/`. Android Emulator normally reaches the host API at `http://10.0.2.2:8000`; a physical device needs the development machine's LAN IP. Web and iOS Simulator normally use `http://localhost:8000`.
 
-## Implemented screens
+For SQLite, set `WERUH_DATABASE_URL=sqlite:///./.data/weruh.db` in `backend/.env`. The API creates the SQLite schema on startup; migrations remain the documented path and are required for PostgreSQL.
 
-### Authentication and onboarding
+## Full local stack with PostgreSQL/PostGIS
 
-1. Splash
-2. Three-state onboarding carousel
-3. Login
-4. Registration
-5. Forgot password
-6. Location permission
-7. Notification permission
+Docker Desktop or Docker Engine with Compose is required.
 
-### Home and incidents
-
-8. Home map
-9. Incident preview through the nearest-report card
-10. Incident detail
-
-### Search and routing
-
-11. Destination search
-12. Starting-point selection
-13. Route comparison
-14. Route detail
-15. Active navigation
-16. Navigation risk alert
-17. Rerouting
-18. GPS error
-19. Trip summary
-
-### Reporting
-
-20. Report step one
-21. Report location picker
-22. Report step two
-23. Report preview
-24. Report success
-25. Upload error
-
-### Alerts and profile
-
-26. Alert center
-27. Alert detail
-28. Profile
-29. My reports
-30. My report detail
-31. Notification settings
-32. Privacy and security
-
-## Important frontend limitation
-
-`MapCanvas` is a deterministic visual simulation made from React Native views. It intentionally avoids Google Maps, Mapbox, MapLibre, Supabase, and external API keys so the UI prototype is immediately runnable.
-
-Replace it later with:
-
-```text
-react-native-maps
-→ Google Routes API through a server function
-→ Supabase/PostGIS incident queries
+```bash
+docker compose up --build
 ```
 
-## Suggested integration sequence
+This starts PostGIS on port `5432`, applies Alembic migrations, seeds deterministic data, starts the API on `http://localhost:8000`, and mounts private evidence storage in a named volume.
 
-1. Replace simulated authentication with Supabase Auth.
-2. Replace seeded incidents with Supabase queries.
-3. Add Supabase Storage for evidence uploads.
-4. Replace `MapCanvas` with `react-native-maps`.
-5. Add an Edge Function for candidate-route retrieval and risk ranking.
-6. Add in-app or Expo push notifications after the core flow is stable.
+- Swagger UI: `http://localhost:8000/docs`
+- Health: `http://localhost:8000/health`
+- Readiness: `http://localhost:8000/ready`
 
-## Validation performed
+## Demo accounts
 
-All TypeScript and TSX files were syntax-transpiled successfully. Full dependency installation could not be completed in the generation environment, so run `npm install`, `npx expo install --fix`, and `npm run typecheck` locally before development.
+| Role | Email | Password |
+| --- | --- | --- |
+| User | `demo@weruh.id` | `WeruhDemo123!` |
+| Moderator API | `moderator@weruh.id` | `WeruhDemo123!` |
+
+These are local seed credentials only. Never reuse them in deployment.
+
+## Competition demo flow
+
+1. Sign in as the demo user, grant or explicitly skip permissions, and open the risk map.
+2. Submit an incident with a location and optional evidence; verify it appears in **Laporan Saya** as `pending`.
+3. Sign in to Swagger as the moderator and call `POST /moderation/reports/{id}/status` with `verified`.
+4. Refresh incidents and alerts; the verified report now has stronger public risk influence and creates an alert.
+5. Search for a Semarang destination, choose an origin, compare Fastest/Balanced/Safest routes, and open the explanation.
+6. Start deterministic navigation, open the contextual warning, compare a reroute, accept or reject it, and complete the trip summary.
+
+## Commands
+
+Run npm commands from `frontend/`:
+
+```bash
+npm run dev                 # Expo development server
+npm run android             # Android
+npm run ios                 # iOS (macOS)
+npm run web                 # Web
+npm run typecheck           # TypeScript
+npm test                    # Frontend/shared tests
+npm run doctor              # Expo diagnostics
+npm run lint                # Typecheck + design audit
+npm run build               # Expo production export
+npm run backend:install     # Install FastAPI and test dependencies
+npm run backend:dev         # FastAPI with reload
+npm run backend:test        # Pytest
+npm run db:migrate          # Alembic upgrade
+npm run db:seed             # Idempotent deterministic seed
+npm run db:reset            # Development reset + seed
+npm run compose:up          # PostGIS + API
+npm run compose:down        # Stop Compose services
+```
+
+## Environment
+
+Frontend variables are documented in [frontend/.env.example](frontend/.env.example). Backend variables are documented in [backend/.env.example](backend/.env.example). Important production changes include a strong `WERUH_JWT_SECRET`, restrictive CORS, HTTPS-aware `WERUH_PUBLIC_BASE_URL`, managed PostgreSQL/PostGIS, durable private object storage, and `WERUH_ROUTING_PROVIDER=osrm` or another reviewed server-side provider.
+
+## Validation
+
+The current implementation was validated with:
+
+- `npm run typecheck`
+- `npm test` — 13 tests
+- `npm run doctor` — 18/18 checks
+- `python -m pytest` — 10 tests
+- Alembic upgrade and deterministic seed against SQLite
+- `npm run build` — Android, iOS, and web bundles exported successfully
+
+Device-level Android/iOS behavior and the Docker/PostGIS runtime still require manual verification in the target environment. See the consolidated [frontend implementation document](docs/FRONTEND_IMPLEMENTATION.md#frontend-qa-checklist).
+
+## Known limitations
+
+- Deterministic routing is repeatable and road-like for local tests but is not a live road network. Use the configurable OSRM adapter for real road geometry.
+- Public OSRM and OpenStreetMap services have availability and usage-policy constraints; production needs an approved provider arrangement.
+- Active navigation is a foreground visual prototype without spoken directions or background tracking.
+- Filesystem evidence is private through authenticated short-lived signed URLs but is single-instance storage; production should use private object storage, malware scanning, retention automation, and key rotation.
+- Rate limiting is an in-process hook. Multi-instance production requires a shared limiter.
+- News and CCTV records are explicit deterministic samples only. No real feeds, large models, or institutional access are claimed.
+- The risk coefficients are explainable prototype assumptions, not a calibrated prediction of crime or a safety guarantee.
+
+Deployment and security follow-up are documented in the [backend guide](docs/BACKEND_GUIDE.md).

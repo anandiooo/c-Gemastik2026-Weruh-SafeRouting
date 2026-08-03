@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_DB: weruh
+      POSTGRES_USER: weruh
+      POSTGRES_PASSWORD: weruh_local_only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U weruh -d weruh"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    ports:
+      - "5432:5432"
+    volumes:
+      - weruh_postgres:/var/lib/postgresql/data
+
+  api:
+    build: ./backend
+    environment:
+      WERUH_ENVIRONMENT: development
+      WERUH_DATABASE_URL: postgresql+psycopg://weruh:weruh_local_only@db:5432/weruh
+      WERUH_JWT_SECRET: local-compose-secret-change-before-deployment
+      WERUH_PUBLIC_BASE_URL: http://localhost:8000
+      WERUH_ROUTING_PROVIDER: deterministic
+      WERUH_CORS_ORIGINS: http://localhost:8081,http://localhost:19006
+      WERUH_STORAGE_ROOT: /app/.data/evidence
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - weruh_evidence:/app/.data/evidence
+
+volumes:
+  weruh_postgres:
+  weruh_evidence:

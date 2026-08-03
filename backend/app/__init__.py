@@ -1,0 +1,2 @@
+"""WERUH backend application package."""
+

@@ -1,0 +1,32 @@
+import { Button, Card, ChoiceChip, Field, Header, Screen, SectionTitle, Toast } from "@/components/UI";
+import { notificationSettingsSchema } from "@/schemas";
+import { repositories } from "@/services/repositories";
+import { useAppStore } from "@/store/useAppStore";
+import { colors, radius, spacing } from "@/theme/tokens";
+import type { IncidentCategory, NotificationSettings as Settings } from "@/types";
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { StyleSheet, Switch, Text, View } from "react-native";
+
+const rows: { key: keyof Pick<Settings, "criticalEvents" | "nearbyIncidents" | "reportStatus" | "routeRiskChanges">; label: string; body: string }[] = [
+  { key: "criticalEvents", label: "Peristiwa kritis", body: "Potensi risiko berkeparahan tinggi" }, { key: "nearbyIncidents", label: "Kejadian sekitar", body: "Sesuai radius yang dipilih" },
+  { key: "reportStatus", label: "Status laporan", body: "Pembaruan proses validasi" }, { key: "routeRiskChanges", label: "Perubahan risiko rute", body: "Peringatan saat perjalanan aktif" },
+];
+const categoryOptions: { value: IncidentCategory; label: string }[] = [{ value: "begal", label: "Begal" }, { value: "tawuran", label: "Tawuran" }, { value: "theft", label: "Pencurian" }, { value: "harassment", label: "Pelecehan" }, { value: "suspicious_activity", label: "Mencurigakan" }];
+export default function NotificationSettings() {
+  const router = useRouter(); const settings = useAppStore((state) => state.notificationSettings); const update = useAppStore((state) => state.updateNotificationSettings); const [start, setStart] = useState(settings.quietHoursStart); const [end, setEnd] = useState(settings.quietHoursEnd); const [message, setMessage] = useState<{ text: string; tone: "success" | "error" }>();
+  useEffect(() => { repositories.settings.getNotifications().catch(() => setMessage({ text: "Preferensi server belum dapat dimuat; pengaturan lokal tetap tersedia.", tone: "error" })); }, []);
+  const save = (patch: Partial<Settings>) => { update(patch); repositories.settings.updateNotifications(patch).catch(() => setMessage({ text: "Perubahan tersimpan lokal, tetapi belum tersinkron ke server.", tone: "error" })); };
+  const toggleCategory = (category: IncidentCategory) => save({ categories: settings.categories.includes(category) ? settings.categories.filter((item) => item !== category) : [...settings.categories, category] });
+  const saveQuiet = () => { const result = notificationSettingsSchema.safeParse({ quietHoursStart: start, quietHoursEnd: end, radiusMeters: settings.radiusMeters }); if (!result.success) return setMessage({ text: "Gunakan format jam HH:mm yang valid.", tone: "error" }); save({ quietHoursStart: start, quietHoursEnd: end }); setMessage({ text: "Jam tenang tersimpan.", tone: "success" }); };
+  const permissionLabel = settings.devicePermission === "granted" ? "Diizinkan" : settings.devicePermission === "denied" ? "Ditolak" : "Belum diminta";
+  return <Screen><Header title="Pengaturan Notifikasi" onBack={() => router.back()} /><Toast message={message?.text} tone={message?.tone} /><Card><View style={styles.push}><View style={styles.icon}><Ionicons name="notifications" size={25} color={colors.brand} /></View><View style={styles.flex}><Text style={styles.title}>Notifikasi WERUH</Text><Text style={styles.body}>Izin perangkat: {permissionLabel}. Sakelar ini mengatur preferensi dalam aplikasi.</Text></View><Switch accessibilityLabel="Aktifkan semua notifikasi WERUH" value={settings.masterEnabled} onValueChange={(masterEnabled) => save({ masterEnabled })} trackColor={{ true: colors.actionPrimary }} /></View></Card>
+    <SectionTitle title="Jenis notifikasi" /><Card style={styles.zero}>{rows.map((row, index) => <View key={row.key} style={[styles.row, index < rows.length - 1 && styles.border]}><View style={styles.flex}><Text style={styles.title}>{row.label}</Text><Text style={styles.body}>{row.body}</Text></View><Switch accessibilityLabel={`Aktifkan ${row.label}`} disabled={!settings.masterEnabled} value={settings[row.key]} onValueChange={(value) => save({ [row.key]: value })} trackColor={{ true: colors.actionPrimary }} /></View>)}</Card>
+    <SectionTitle title="Kategori" /><View style={styles.chips}>{categoryOptions.map((item) => <ChoiceChip key={item.value} label={item.label} selected={settings.categories.includes(item.value)} onPress={() => toggleCategory(item.value)} />)}</View>
+    <SectionTitle title="Radius peringatan" /><View style={styles.chips}>{[500, 1000, 2000, 5000].map((meters) => <ChoiceChip key={meters} label={meters < 1000 ? `${meters} m` : `${meters / 1000} km`} selected={settings.radiusMeters === meters} onPress={() => save({ radiusMeters: meters })} />)}</View>
+    <Card><View style={styles.push}><View style={styles.flex}><Text style={styles.title}>Jam tenang</Text><Text style={styles.body}>Peringatan kritis dapat tetap ditampilkan.</Text></View><Switch accessibilityLabel="Aktifkan jam tenang" value={settings.quietHoursEnabled} onValueChange={(quietHoursEnabled) => save({ quietHoursEnabled })} trackColor={{ true: colors.actionPrimary }} /></View>{settings.quietHoursEnabled ? <><View style={styles.timeRow}><View style={styles.flex}><Field label="Mulai" value={start} onChangeText={setStart} placeholder="22:00" /></View><View style={styles.flex}><Field label="Selesai" value={end} onChangeText={setEnd} placeholder="06:00" /></View></View><Button label="Simpan Jam Tenang" variant="secondary" onPress={saveQuiet} /></> : null}</Card>
+  </Screen>;
+}
+const styles = StyleSheet.create({ push: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: spacing.md }, icon: { width: 48, height: 48, borderRadius: radius.lg, backgroundColor: colors.brandSoft, alignItems: "center", justifyContent: "center" }, flex: { flex: 1, minWidth: 140 }, title: { fontSize: 16, lineHeight: 24, fontWeight: "700", color: colors.text }, body: { fontSize: 14, lineHeight: 20, color: colors.textSecondary, marginTop: spacing.xs }, zero: { padding: 0, gap: 0 }, row: { minHeight: 68, paddingHorizontal: spacing.lg, flexDirection: "row", alignItems: "center", gap: spacing.sm }, border: { borderBottomWidth: 1, borderBottomColor: colors.border }, chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }, timeRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md } });
+
